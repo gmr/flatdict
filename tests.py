@@ -118,6 +118,18 @@ class FlatDictTests(unittest.TestCase):
     def test_raises_key_error(self):
         self.assertRaises(KeyError, self.value.__getitem__, 'grault')
 
+    def test_lookup_through_scalar_is_a_missing_key(self):
+        for scalar in (1, None, 'hello'):
+            value = self.TEST_CLASS({'b': scalar})
+            for key in ('b:c', 'b:ell', 'b:0', 'b:c:d'):
+                with self.subTest(scalar=scalar, key=key):
+                    self.assertNotIn(key, value)
+                    self.assertEqual(value.get(key, 'x'), 'x')
+                    self.assertEqual(value.pop(key, 'x'), 'x')
+                    self.assertRaises(KeyError, value.__getitem__, key)
+                    self.assertRaises(KeyError, value.__delitem__, key)
+            self.assertEqual(value['b'], scalar)
+
     def test_del_item(self):
         offset = random.randint(0, len(self.KEYS) - 1)
         del self.value[self.KEYS[offset]]
